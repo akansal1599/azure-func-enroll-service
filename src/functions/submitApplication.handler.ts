@@ -1,7 +1,7 @@
 import type { HttpRequest, HttpResponseInit, InvocationContext } from "@azure/functions";
 import { applicationSchema, type ApplicationInput } from "../domain/validator.js";
 import { toUpsert } from "../domain/mapper.js";
-import { getPublisher } from "../infra/publisher.js";
+import { getPublisher, setPublisher, type Publisher } from "../infra/publisher.js";
 
 export async function submitApplication(
   request: HttpRequest,
@@ -31,6 +31,14 @@ export async function submitApplication(
   const processedData = toUpsert(application);
 
   try {
+    // Custom Publisher Usage
+    // const customPub: Publisher = {
+    //     send: async (message) => {
+    //         context.log("publishing through custom publisher", {message});
+    //     }
+    // }
+    // setPublisher(customPub);
+
     await getPublisher().send(processedData);
     context.log("publish_successful", { applicationId: application.applicationId });
     return {
